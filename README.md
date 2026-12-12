@@ -25,7 +25,14 @@ Server screen; each connection (and its token) is stored separately.
 App preferences live under **Settings** and save the moment you change them: the light/dark
 **theme** (System / Light / Dark / Midnight, where Midnight uses pure-black surfaces for OLED), an
 **accent colour** (Automatic / Material You, the Homebox palette, colour presets, or a custom
-colour), the item-list order, and the offline-cache size.
+colour), the item-list order, and the offline-cache size. The rest are:
+
+- **Photo banner** - shows a location's primary photo at the top of its screen. On by default.
+- **Downscale photos** - reduces photos taken or chosen in the app to 2048 px on the longest side and
+  removes location data before upload. On by default; turn it off to upload originals.
+- **Swap scan & filter buttons** - changes their order in the dashboard search bar.
+- **On-device QR code** - adds an action that shows a QR code for an item or location.
+- **Live updates**, **Maintenance reminders** and **Notify when offline uploads finish** - see below.
 
 Self-hosted instances are often reached over plain HTTP on a LAN address, so cleartext traffic is
 enabled in the manifest.
@@ -59,13 +66,18 @@ The app keeps working without the server:
   and location, their full detail, each location's contents, and tags - on launch and whenever the
   server reconnects. It is incremental, so only changed entities are re-fetched. When the server is
   unreachable the lists, item/location detail, a location's contents, and search all read from this
-  copy instead of failing. Item thumbnails are warmed into the image cache so they show offline too.
+  copy instead of failing. An error from the server itself, such as an expired session or a deleted
+  item, is shown rather than hidden behind old data. Item thumbnails are warmed into the image cache
+  so they show offline too. Each saved server keeps its own copy, which is cleared if a different
+  account signs in there.
 - **Upload queue.** Changes made while offline (add / edit / delete for items, locations, tags,
   entity types, templates, maintenance, and photos) are saved to a durable outbox and uploaded
   automatically when the server returns, in order. **More → Queue** lists what's waiting - including
   the photos queued with a new item - with a manual retry and a remove action. The queue survives a
-  force-close and only replays into the collection it was created in. Settings can post a
-  notification once a queued batch finishes uploading.
+  force-close, and a change only uploads to the server, collection and account it was made in. A
+  change that fails 5 times stops retrying by itself until you tap **Retry now**, and later changes
+  to the same item wait behind it so they stay in order. Settings can post a notification once a
+  queued batch finishes uploading.
 - **Sync status.** The dashboard's top-right shows at a glance whether the local copy is synced and
   online, up to date but offline, or has changes still to upload; tap it to open the queue.
 
@@ -80,36 +92,44 @@ at once. **Settings → Offline cache** shows usage, a selectable maximum size (
 
 | Area | Read | Add | Edit | Delete |
 |------|:----:|:---:|:----:|:------:|
-| Dashboard (statistics, search, scan) | ✅ | — | — | — |
+| Dashboard (statistics, search, scan) | ✅ | - | - | - |
 | Items (search, filters, bulk actions) | ✅ | ✅ | ✅ | ✅ |
 | Locations (+ browse contents) | ✅ | ✅ | ✅ | ✅ |
 | Tags | ✅ | ✅ | ✅ | ✅ |
 | Entity types | ✅ | ✅ | ✅ | ✅ |
 | Templates | ✅ | ✅ | ✅ | ✅ |
-| Item attachments (view / open / upload) | ✅ | ✅ | — | ✅ |
+| Attachments (view / open / upload / rename) | ✅ | ✅ | ✅ | ✅ |
 | Item maintenance log | ✅ | ✅ | ✅ | ✅ |
-| Collections (create / switch / join / rename) | ✅ | ✅ | ✅ | — |
-| Members & invitations | ✅ | ✅ | — | ✅ |
+| Collections (create / switch / join / rename) | ✅ | ✅ | ✅ | - |
+| Members & invitations | ✅ | ✅ | - | ✅ |
 | Account (profile, password, API keys) | ✅ | ✅ | ✅ | ✅ |
-| Currency | ✅ | — | ✅ | — |
+| Currency | ✅ | - | ✅ | - |
 
 ### Catalogue
 
 - **Dashboard** shows group statistics (items, locations, tags, with-warranty count, total value)
   with a server-wide search, saved search filters (archived, photo, tags, custom fields), and a
-  barcode / asset scanner. A sync-status indicator at the top right shows whether the offline copy
-  is synced, offline but current, or has queued changes to upload, and taps through to the queue.
+  QR label scanner. The tiles can be rearranged, hidden and set to half or full width. The scanner
+  has an AR mode that floats a card over each Homebox label it sees, with the item's photo, location
+  and price or the location's contents; tap a card to open it. A sync-status indicator at the top
+  right shows whether the offline copy is synced, offline but current, or has queued changes to
+  upload, and taps through to the queue.
 - **Items** is a searchable, sortable list with bulk select (move, tag, set quantity, delete).
   Opening an item shows its photo gallery, quantity, location, tags, identifiers,
   purchase/warranty/sold info, notes, and attachments, plus **duplicate**, a location breadcrumb,
-  maintenance, attachments, and a QR / label action. Edits carry through fields the form doesn't
-  expose so nothing is wiped.
-- **Locations** lists every location with add / edit / delete; opening one lists the entities it
-  contains, with an **Add item here** shortcut.
+  maintenance, attachments, and a QR / label action. An item can have a **parent item** (a drill in a
+  toolbox): it then lists under that item instead of directly under the location, and the parent's
+  page lists its sub-items. The form can fill in a new item from a product barcode, and scan barcodes
+  into the serial and model number fields. Edits carry through fields the form doesn't expose so
+  nothing is wiped.
+- **Locations** lists every location with add / edit / delete, including tags and photos; opening one
+  shows its primary photo as a banner and lists the entities it contains, with an **Add item here**
+  shortcut.
 - **Tags**, **Entity types**, and **Templates** each have inline add / edit / delete; templates can
   create a new item from their defaults.
-- **Attachments** (per item) - a thumbnail/icon list; upload a photo or document via the system
-  picker, open in an external viewer, and delete.
+- **Attachments** - a thumbnail/icon list; take a photo or upload a file, open it in an external
+  viewer, rename it, change its type, set the primary photo, and delete. Locations manage theirs on
+  the edit screen.
 - **Maintenance** (per item) and a **group-wide maintenance** view - scheduled/completed upkeep
   with name, description, cost, and dates. Optional **reminders** notify you when upkeep is due.
 - **Value breakdown** (More → Tools) - total value plus breakdowns by location, tag, manufacturer
@@ -129,8 +149,8 @@ at once. **Settings → Offline cache** shows usage, a selectable maximum size (
 
 - **Account** - edit your profile, change your password, manage personal API keys (create with an
   optional expiry, shown once, and delete), and log out of all login sessions.
-- **Multiple servers** - save several connections and switch between them; switching re-points the
-  client and clears the previous server's cached data.
+- **Multiple servers** - save several connections and switch between them. Each keeps its own offline
+  copy and queued changes; removing a server deletes both.
 
 ### Tools
 
