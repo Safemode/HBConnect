@@ -77,6 +77,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -158,10 +159,11 @@ fun EntityDetailScreen(
     val entity = (state as? UiState.Success)?.data
     val isLocation = entity?.isLocation == true
 
-    // Reload when returning to this screen (e.g. after adding attachments) so the image and
-    // attachment list reflect changes made elsewhere, without a manual pull-to-refresh. The first
-    // resume is skipped because init already loaded.
-    var firstResume by remember { mutableStateOf(true) }
+    // Reload when returning to this screen (e.g. after an edit or adding attachments) so it reflects
+    // changes made elsewhere, without a manual pull-to-refresh. The first resume is skipped because
+    // init already loaded. Saveable, because opening another screen drops plain remembered state and
+    // the return would look like a first resume again.
+    var firstResume by rememberSaveable { mutableStateOf(true) }
     LifecycleResumeEffect(Unit) {
         if (firstResume) firstResume = false else viewModel.load(showLoading = false)
         onPauseOrDispose { }
