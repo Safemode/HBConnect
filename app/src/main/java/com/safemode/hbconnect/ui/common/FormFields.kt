@@ -8,6 +8,7 @@ import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
@@ -28,7 +29,6 @@ import java.time.format.DateTimeFormatter
 /** A single selectable option with a hidden backing value (e.g. an id). */
 data class Option(val label: String, val value: String?)
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OptionDropdownField(
     label: String,

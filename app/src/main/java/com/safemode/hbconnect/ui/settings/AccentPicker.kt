@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,6 +22,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -43,7 +43,6 @@ import java.util.Locale
 import kotlin.math.roundToInt
 
 /** Selectable accent swatches: Automatic (Material You), the colour presets, and a custom colour. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AccentSwatches(
     selected: AccentPreset,
@@ -165,12 +164,13 @@ fun ColorPickerDialog(initial: Color, onDismiss: () -> Unit, onConfirm: (Int) ->
 
 @Composable
 private fun ChannelSlider(label: String, value: Int, onChange: (Int) -> Unit) {
+    val sliderState = remember { SliderState(value = value.toFloat(), trackRange = 0f..255f) }
+    sliderState.value = value.toFloat()
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, style = MaterialTheme.typography.labelLarge, modifier = Modifier.size(width = 20.dp, height = 24.dp))
         Slider(
-            value = value.toFloat(),
+            state = sliderState,
             onValueChange = { onChange(it.roundToInt()) },
-            valueRange = 0f..255f,
             modifier = Modifier
                 .weight(1f)
                 .padding(horizontal = 8.dp),
