@@ -41,7 +41,7 @@ jobs:
       # the real check, so a missing-package warning here must not fail the job.
       - name: Install the compile SDK platform
         continue-on-error: true
-        run: sdkmanager "platforms;android-37"
+        run: sdkmanager "platforms;android-37.1"
 
       # Configures Gradle and caches the dependency/build caches between runs.
       - name: Set up Gradle
